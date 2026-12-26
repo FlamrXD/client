@@ -32,7 +32,7 @@ final class Theme {
             int x0 = x + inset, x1 = x + w - inset, py = y + row;
             if (!lunar()) g.fill(x0, py, x1, py + 1, color);
             else if (edge == 0) g.fill(x0, py, x1, py + 1, 0x50FFFFFF);
-            else { // thin glass outline, without stacking two translucent layers
+            else {
                 g.fill(x0, py, x0 + 1, py + 1, 0x50FFFFFF);
                 g.fill(x0 + 1, py, x1 - 1, py + 1, color);
                 g.fill(x1 - 1, py, x1, py + 1, 0x50FFFFFF);
@@ -40,7 +40,6 @@ final class Theme {
         }
     }
 
-    // t runs from 0 (off) to 1 (on) so the switch can slide
     static void toggle(GuiGraphicsExtractor g, int x, int y, float t) {
         if (lunar()) {
             box(g, x, y, 30, 14, 4, Anim.mix(0xC0A8383F, 0xC02EA864, t));
