@@ -1,0 +1,89 @@
+name: Build and release
+
+on:
+  push:
+    branches: ["main", "26.3"]
+  workflow_dispatch:
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      main: ${{ steps.sha.outputs.main }}
+      old: ${{ steps.sha.outputs.old }}
+    steps:
+      - id: sha
+        env:
+          REPO: ${{ github.server_url }}/${{ github.repository }}
+        run: |
+          echo "main=$(git ls-remote $REPO refs/heads/main | cut -f1)" >> "$GITHUB_OUTPUT"
+          echo "old=$(git ls-remote $REPO refs/heads/26.3 | cut -f1)" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: prepare
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        branch: [main, old]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs[matrix.branch] }}
+      - uses: actions/setup-java@v4
+        with:
+          java-version: "25"
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@af1da67850ed9a4cedd57bfd976089dd991e2582 # v4.0.0
+      - run: |
+          chmod +x gradlew
+          ./gradlew build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jar-${{ matrix.branch }}
+          path: |
+            build/libs/client-*.jar
+            !build/libs/*-sources.jar
+          if-no-files-found: error
+
+  release:
+    needs: [prepare, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: release
+    env:
+      MAIN: ${{ needs.prepare.outputs.main }}
+      OLD: ${{ needs.prepare.outputs.old }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: jar-*
+          merge-multiple: true
+          path: dist
+      - name: Write changelog
+        run: |
+          last_main=$(git describe --tags --abbrev=0 --match 'build-*' --exclude 'build-*-*' $MAIN 2>/dev/null || true)
+          last_old=$(git describe --tags --abbrev=0 --match 'build-*-26.3' $OLD 2>/dev/null || true)
+          {
+            echo "## 26.4.1"
+            git log --no-merges --pretty='- %s (%h)' ${last_main:+$last_main..}$MAIN
+            echo
+            echo "## 26.3"
+            git log --no-merges --pretty='- %s (%h)' ${last_old:-$MAIN}..$OLD
+          } > changelog.md
+      - name: Publish release
+        run: |
+          gh release create "build-$GITHUB_RUN_NUMBER" dist/*.jar \
+            --target "$MAIN" \
+            --title "fClient build $GITHUB_RUN_NUMBER" \
+            --notes-file changelog.md
+          # Remember which 26.3 commit went into this release
+          git push origin "$OLD:refs/tags/build-$GITHUB_RUN_NUMBER-26.3"
