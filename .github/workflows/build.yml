@@ -81,9 +81,9 @@ jobs:
           } > changelog.md
       - name: Publish release
         run: |
-          gh release create "build-$GITHUB_RUN_NUMBER" dist/*.jar \
+          gh release create "build-$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT" dist/*.jar \
             --target "$MAIN" \
             --title "fClient build $GITHUB_RUN_NUMBER" \
             --notes-file changelog.md
           # Remember which 26.3 commit went into this release
-          git push origin "$OLD:refs/tags/build-$GITHUB_RUN_NUMBER-26.3"
+          git push origin "$OLD:refs/tags/build-$GITHUB_RUN_ID.$GITHUB_RUN_ATTEMPT-26.3"
