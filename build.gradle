@@ -79,3 +79,6 @@ publishing {
 		// retrieving dependencies.
 	}
 }
+tasks.named('jar') {
+    archiveFileName = "client-${project.minecraft_version}.jar"
+}
