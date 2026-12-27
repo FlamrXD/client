@@ -21,13 +21,13 @@ public class HudEditor extends Screen {
     public boolean isPauseScreen() { return false; }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g) {
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         g.fill(0, 0, width, height, 0x66000000);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g) {
-        super.extractRenderState(g);
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        super.extractRenderState(g, mouseX, mouseY, delta);
         String help = "Drag to move. Hold Shift to stop snapping. Esc to finish.";
         g.text(font, help, (width - font.width(help)) / 2, height / 2, 0xFFFFFFFF, true);
         if (guideX >= 0) g.fill(guideX, 0, guideX + 1, height, Mods.accent());

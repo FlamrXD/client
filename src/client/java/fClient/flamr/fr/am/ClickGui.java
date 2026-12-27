@@ -59,14 +59,14 @@ public class ClickGui extends Screen {
     public boolean isPauseScreen() { return false; }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g) {
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         g.fill(0, 0, width, height, Anim.mix(0, 0x88000000, anim.to("fade", 0, 1, 10)));
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g) {
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         anim.frame();
-        int x = left(), y = top(), mx = g.mouseX(), my = g.mouseY();
+        int x = left(), y = top(), mx = mouseX, my = mouseY;
         float open = anim.to("open", 0, 1, 14);
         g.pose().pushMatrix();
         g.pose().translate(0, (1 - open) * 18);
@@ -106,7 +106,7 @@ public class ClickGui extends Screen {
             }
             drawCards(g, mx, my);
         }
-        super.extractRenderState(g); // draws the search box on top
+        super.extractRenderState(g, mouseX, mouseY, delta); // draws the search box on top
         g.pose().popMatrix();
     }
 

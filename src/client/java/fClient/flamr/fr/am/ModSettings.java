@@ -25,13 +25,13 @@ public class ModSettings extends Screen {
     public boolean isPauseScreen() { return false; }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g) {
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         g.fill(0, 0, width, height, 0x88000000);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g) {
-        super.extractRenderState(g);
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        super.extractRenderState(g, mouseX, mouseY, delta);
         anim.frame();
         int x = left(), y = top();
         g.pose().pushMatrix();
@@ -42,7 +42,7 @@ public class ModSettings extends Screen {
 
         for (int i = 0; i <= mod.opts.size(); i++) {
             int ry = y + 28 + i * 24;
-            boolean hover = g.mouseX() >= x + 8 && g.mouseX() < x + 212 && g.mouseY() >= ry && g.mouseY() < ry + 20;
+            boolean hover = mouseX >= x + 8 && mouseX < x + 212 && mouseY >= ry && mouseY < ry + 20;
             Theme.box(g, x + 8, ry, 204, 20, 6,
                     Anim.mix(Theme.card(false), Theme.card(true), anim.to(i, 0, hover ? 1 : 0, 14)));
             if (i == mod.opts.size()) {

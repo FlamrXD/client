@@ -36,12 +36,12 @@ public class DiscordScreen extends Screen {
     public boolean isPauseScreen() { return false; }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g) {
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         g.fill(0, 0, width, height, 0x88000000);
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g) {
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         int x = left(), y = top();
         Theme.box(g, x, y, 300, 226, 10, Theme.panel());
         g.text(font, "Discord RPC", x + 12, y + 10, Theme.text(), false);
@@ -51,7 +51,7 @@ public class DiscordScreen extends Screen {
         g.text(font, "Show timer", x + 12, y + 182, Theme.text(), false);
         Theme.toggle(g, x + 96, y + 179, DiscordRpc.get("timer").equals("true") ? 1f : 0f);
         g.text(font, "Use {mode}, {player} or {fps}. Esc saves.", x + 12, y + 206, Theme.text(), false);
-        super.extractRenderState(g);
+        super.extractRenderState(g, mouseX, mouseY, delta);
     }
 
     @Override

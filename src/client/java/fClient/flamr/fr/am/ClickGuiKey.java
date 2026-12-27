@@ -22,7 +22,7 @@ public class ClickGuiKey implements ClientModInitializer {
         key = register("key.fclient.clickgui", InputConstants.KEY_RSHIFT);
         zoom = register("key.fclient.zoom", InputConstants.KEY_C);
 
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("fclient", "hud"), g -> {
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("fclient", "hud"), (g, delta) -> {
             Minecraft mc = Minecraft.getInstance();
             Mods.trackClicks(mc);
             if (mc.gui.screen() instanceof HudEditor) return;
