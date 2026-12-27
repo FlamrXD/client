@@ -32,7 +32,7 @@ public final class Mods {
         public final List<Opt> opts = new ArrayList<>();
         public boolean on, perf;
         public int x, y;
-        private int textW = 52, lines = 1;
+        private int textW = 52, lines = 1; // measured while drawing
 
         Mod(String name, boolean hud, int x, int y, Opt... extra) {
             this.name = name; this.hud = hud; this.x = x; this.y = y;
@@ -97,6 +97,8 @@ public final class Mods {
     public static final Mod PARTICLES = perfMod("Particle limiter", new Opt("Keep", "25%", "50%", "None"));
     public static final Mod IDLE = perfMod("Idle FPS limit", new Opt("Limit", "30", "10", "60"));
 
+    public static final Mod DISCORD = plain("Discord RPC", false);
+    static { DISCORD.on = true; }
     public static final Mod SPRINT = plain("Toggle sprint", false);
     public static final Mod SNEAK = plain("Toggle sneak", false);
     public static final Mod NO_BOB = plain("No view bobbing", false);
@@ -109,7 +111,7 @@ public final class Mods {
 
     public static final List<Mod> ALL = List.of(FPS, CPS, COORDS, KEYS, ARMOR, CLOCK, PING, DIRECTION,
             MEMORY, SERVER, POTIONS, COMPASS, CULL, PARTICLES, IDLE, FULLBRIGHT, ZOOM, SPRINT, SNEAK, NO_BOB, NO_FOV,
-            BLOCKS, ITEMS, ANIMATIONS, MENU);
+            BLOCKS, ITEMS, ANIMATIONS, MENU, DISCORD);
 
     private static Mod perfMod(String name, Opt option) {
         Mod m = new Mod(name, false, 0, 0, option);
@@ -136,6 +138,7 @@ public final class Mods {
 
     public static int accent() { return ACCENTS[accent]; }
 
+    // Runs every frame so fast clicks are counted
     public static void trackClicks(Minecraft mc) {
         long now = System.currentTimeMillis();
         boolean l = mc.options.keyAttack.isDown(), r = mc.options.keyUse.isDown();

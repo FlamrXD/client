@@ -36,8 +36,10 @@ public class ClickGuiKey implements ClientModInitializer {
             updateZoom(mc);
             updateFullbright(mc);
             Tweaks.update(mc.options);
+            DiscordRpc.tick(mc);
         });
 
+        // Put the player's own settings back before the game closes
         ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> Tweaks.restore(mc.options));
     }
 
@@ -57,6 +59,7 @@ public class ClickGuiKey implements ClientModInitializer {
         }
     }
 
+    // night vision/ fullbright
     private void updateFullbright(Minecraft mc) {
         if (mc.player == null) return;
         var effect = mc.player.getEffect(MobEffects.NIGHT_VISION);

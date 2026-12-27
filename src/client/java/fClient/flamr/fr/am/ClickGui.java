@@ -25,6 +25,7 @@ public class ClickGui extends Screen {
         super(Component.literal("fClient"));
     }
 
+    // Grows with the screen, up to a comfortable maximum
     private int w() { return Math.min(460, width - 10); }
     private int h() { return Math.min(270, height - 6); }
     private int left() { return (width - w()) / 2; }
@@ -73,6 +74,7 @@ public class ClickGui extends Screen {
         Theme.box(g, x, y, w(), h(), 12, Theme.panel());
         Theme.box(g, x + 8, y + 8, 92, h() - 16, 9, Theme.side());
         g.text(font, "fClient", x + 36, y + 20, Mods.accent(), true);
+        // Highlight that slides between tabs
         float selected = anim.to("tab", tab, tab, 18);
         Theme.box(g, x + 16, y + 44 + Math.round(selected * 28), 76, 19, 6, Mods.accent());
         for (int i = 0; i < TABS.length; i++) {
@@ -104,7 +106,7 @@ public class ClickGui extends Screen {
             }
             drawCards(g, mx, my);
         }
-        super.extractRenderState(g);
+        super.extractRenderState(g); // draws the search box on top
         g.pose().popMatrix();
     }
 
@@ -126,7 +128,7 @@ public class ClickGui extends Screen {
             g.fill(cx + 3, cy + 12, cx + 5, cy + 12 + Math.round(on * 26), Mods.accent()); // enabled marker
             label(g, m.name, cx + 10, cy + 10);
             Theme.toggle(g, cx + cardW() - 40, cy + 29, on);
-            if (!m.opts.isEmpty()) pill(g, "Options", cx + 9, cy + 28, 54, false, mx, inView ? my : -1);
+            if (!m.opts.isEmpty() || m == Mods.DISCORD) pill(g, "Options", cx + 9, cy + 28, 54, false, mx, inView ? my : -1);
         }
         g.disableScissor();
 
@@ -218,7 +220,9 @@ public class ClickGui extends Screen {
             int cy = cardY(i, scroll);
             if (!inside(mx, my, cardX(i), cy, cardW(), 50)) continue;
             boolean options = rightClick || inside(mx, my, cardX(i) + 9, cy + 28, 54, 19);
-            if (options && !m.opts.isEmpty()) {
+            if (options && m == Mods.DISCORD) {
+                minecraft.gui.setScreen(new DiscordScreen(this));
+            } else if (options && !m.opts.isEmpty()) {
                 minecraft.gui.setScreen(new ModSettings(this, m));
             } else if (leftClick) {
                 m.on = !m.on;
